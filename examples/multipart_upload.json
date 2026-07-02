@@ -1,0 +1,64 @@
+{
+  "config": {
+    "base_url": "http://localhost:8080"
+  },
+  "steps": [
+    {
+      "name": "upload_document",
+      "method": "POST",
+      "endpoint": "/documents",
+      "multipart": {
+        "caption": "invoice scan",
+        "file": {
+          "file": "./fixtures/dummy.txt",
+          "content_type": "text/plain"
+        }
+      },
+      "expect_status": 201,
+      "capture": {
+        "document_id": "id"
+      }
+    },
+    {
+      "name": "verify_upload",
+      "method": "GET",
+      "endpoint": "/documents/{{document_id}}",
+      "expect_status": 200,
+      "compare": {
+        "against_step": "upload_document",
+        "fields": ["caption"]
+      }
+    },
+    {
+      "name": "update_caption",
+      "method": "PUT",
+      "endpoint": "/documents/{{document_id}}",
+      "body": {
+        "caption": "updated invoice scan"
+      },
+      "expect_status": 200
+    },
+    {
+      "name": "verify_update",
+      "method": "GET",
+      "endpoint": "/documents/{{document_id}}",
+      "expect_status": 200,
+      "compare": {
+        "against_step": "update_caption",
+        "fields": ["caption"]
+      }
+    },
+    {
+      "name": "delete_document",
+      "method": "DELETE",
+      "endpoint": "/documents/{{document_id}}",
+      "expect_status": 204
+    },
+    {
+      "name": "verify_delete",
+      "method": "GET",
+      "endpoint": "/documents/{{document_id}}",
+      "expect_status": 404
+    }
+  ]
+}

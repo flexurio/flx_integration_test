@@ -1,0 +1,65 @@
+{
+  "config": {
+    "base_url": "http://localhost:8080",
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  },
+  "steps": [
+    {
+      "name": "create_user",
+      "method": "POST",
+      "endpoint": "/users",
+      "body": {
+        "name": "John Doe",
+        "email": "john@example.com"
+      },
+      "expect_status": 201,
+      "capture": {
+        "user_id": "id"
+      }
+    },
+    {
+      "name": "verify_create",
+      "method": "GET",
+      "endpoint": "/users/{{user_id}}",
+      "expect_status": 200,
+      "compare": {
+        "against_step": "create_user",
+        "fields": ["name", "email"]
+      }
+    },
+    {
+      "name": "update_user",
+      "method": "PUT",
+      "endpoint": "/users/{{user_id}}",
+      "body": {
+        "name": "Jane Doe",
+        "email": "jane@example.com"
+      },
+      "expect_status": 200
+    },
+    {
+      "name": "verify_update",
+      "method": "GET",
+      "endpoint": "/users/{{user_id}}",
+      "expect_status": 200,
+      "compare": {
+        "against_step": "update_user",
+        "fields": ["name", "email"]
+      }
+    },
+    {
+      "name": "delete_user",
+      "method": "DELETE",
+      "endpoint": "/users/{{user_id}}",
+      "expect_status": 204
+    },
+    {
+      "name": "verify_delete",
+      "method": "GET",
+      "endpoint": "/users/{{user_id}}",
+      "expect_status": 404
+    }
+  ]
+}
